@@ -1,0 +1,93 @@
+/* La luz del día decide los colores: tierra, agua y tinta */
+:root { --tierra:#D5F2E3; --agua:#86D3CB; --tinta:#0C3540; --claro:#F4FFF9; color-scheme:light }
+:root[data-luz=manana] { --tierra:#FFE6D1; --agua:#FFC09A; --tinta:#3B2145; --claro:#FFF7F0; }
+:root[data-luz=tarde] { --tierra:#E6DAF7; --agua:#BBA2E2; --tinta:#2D1B4E; --claro:#FAF6FF; }
+:root[data-luz=noche] { --tierra:#27396A; --agua:#17223F; --tinta:#DCE6FF; --claro:#30447A; color-scheme:dark }
+
+* { box-sizing:border-box; min-width:0; -webkit-tap-highlight-color:transparent }
+html { background:var(--tierra); -webkit-text-size-adjust:100% }
+body { margin:0; background:var(--tierra); color:var(--tinta); font:17px/1.45 ui-rounded,"SF Pro Rounded",system-ui,"Segoe UI",sans-serif; overflow-x:clip }
+h1 { margin:0; font-size:clamp(32px,9vw,42px); line-height:1.08; font-weight:700; letter-spacing:-.02em; text-wrap:balance; overflow-wrap:break-word; outline:0 }
+h2 { margin:0 0 10px; font-size:17px; font-weight:600 }
+p { margin:0; text-wrap:pretty; overflow-wrap:break-word }
+button,input,select,textarea { font:inherit; color:inherit }
+button { border:0; background:none; min-height:48px; padding:0 16px; cursor:pointer; touch-action:manipulation }
+:focus-visible { outline:3px solid var(--tinta); outline-offset:3px }
+h1:focus-visible { outline:0 }
+
+#app { max-width:520px; margin:auto; min-height:100vh; min-height:100dvh }
+.cargando { padding:45vh 24px 0; text-align:center }
+
+/* La semana: arriba la orilla con la frase, abajo el agua con las piedras */
+:root[data-vista=semana], :root[data-vista=semana] body { background:linear-gradient(var(--tierra) 50%,var(--agua) 50%) }
+.semana { display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; background:var(--tierra); box-shadow:0 0 0 100vmax var(--tierra); clip-path:inset(0 -100vmax) }
+.semana header { padding:calc(env(safe-area-inset-top) + 36px) 24px 14px; text-align:center }
+.semana header p { font-size:18px }
+.semana header h1 { margin:4px 0 8px }
+.orilla { display:block; position:relative; left:50%; width:100vw; height:36px; margin-bottom:-1px; transform:translateX(-50%); fill:var(--agua) }
+.agua { flex:1; display:flex; flex-direction:column; padding:10px 22px calc(env(safe-area-inset-bottom) + 12px); background:var(--agua); box-shadow:0 0 0 100vmax var(--agua); clip-path:inset(0 -100vmax) }
+.rios,.muestra,.repaso,.graficas,.notas { list-style:none; margin:0; padding:0 }
+.rios { flex:1; display:flex; flex-direction:column; justify-content:space-evenly; gap:10px }
+.nombre { display:flex; justify-content:space-between; align-items:baseline; gap:12px; width:100%; min-height:44px; padding:8px 0; text-align:start; font-size:19px; font-weight:600 }
+.nombre small { flex:none; font-size:16px; font-weight:400 }
+.hilera { display:flex; align-items:center; gap:6px; min-height:58px }
+.hilera i { flex:0 1 46px; height:25px; background:var(--tinta); opacity:.24; border-radius:52% 48% 46% 54% / 60% 56% 44% 40% }
+.hilera i.hecha { opacity:1 }
+.hilera i:nth-child(even) { border-radius:46% 54% 55% 45% / 56% 62% 38% 44%; translate:0 5px }
+.hilera button { flex:none; width:92px; min-height:56px; padding:0; background:var(--claro); border:3px solid var(--tinta); border-radius:52% 48% 46% 54% / 60% 56% 44% 40%; font-weight:700; transition:scale .15s }
+.hilera button:active { scale:.94 }
+.hilera button.ya { background:var(--tinta); color:var(--tierra) }
+.hilera button svg { width:28px; display:block; margin:auto; fill:none; stroke:currentColor; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round }
+.hilera .pisada { animation:onda .6s ease-out }
+@keyframes onda { from { box-shadow:0 0 0 0 color-mix(in srgb,var(--tinta) 60%,transparent) } to { box-shadow:0 0 0 22px transparent } }
+.semana footer { margin-top:14px }
+.semana .boton { flex:none; margin-top:0 }
+.nota { margin-top:12px; font-size:16px }
+.muestra { margin:auto 0 }
+.muestra li { display:flex; justify-content:space-between; gap:16px; padding:15px 0; font-size:20px; font-weight:600 }
+.muestra small { flex:none; font-size:16px; font-weight:400 }
+
+/* Contador, repaso y evolución */
+.contador { display:flex; align-items:center; gap:8px; margin-top:10px }
+.contador button { width:52px; min-height:52px; padding:0; border-radius:50%; background:var(--tinta); color:var(--tierra); font-size:26px; line-height:1 }
+.contador button:disabled { opacity:.3; cursor:default }
+.contador output { min-width:92px; text-align:center; font-size:19px; font-weight:700 }
+.repaso li { margin-top:30px }
+.repaso h2,.etiqueta { margin:0 }
+.etiqueta { margin-top:26px }
+.casilla { display:flex; align-items:center; gap:14px; min-height:48px; font-weight:400 }
+.casilla input { flex:none; width:26px; min-height:26px; height:26px; margin:0; accent-color:var(--tinta) }
+.graficas { margin-top:14px }
+.graficas button { display:block; width:100%; padding:18px 0; text-align:start; font-size:19px; font-weight:600 }
+.graficas small,.notas small { display:block; font-size:16px; font-weight:400 }
+.barras { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:5px; height:66px; margin:10px 0 6px }
+.barras i { display:flex; align-items:end; overflow:hidden; border-radius:9px; background:color-mix(in srgb,var(--tinta) 13%,transparent) }
+.barras b { width:100%; background:color-mix(in srgb,var(--tinta) 48%,var(--tierra)) }
+.barras .cumplida b { background:var(--tinta) }
+.barras .vacia { height:6px; align-self:end; opacity:.7 }
+.notas li { margin-top:14px; overflow-wrap:break-word }
+.notas small { font-weight:600 }
+.hoja > .boton { margin-top:32px }
+.hoja > .aparte { margin-top:28px }
+
+/* Resto de pantallas */
+.hoja { padding:calc(env(safe-area-inset-top) + 12px) 22px calc(env(safe-area-inset-bottom) + 32px) }
+.hoja > .atras { margin:0 0 18px -16px }
+.hoja h1 { font-size:32px }
+.hoja h1 + p { margin-top:10px }
+.hoja section { margin-top:32px }
+.boton { display:block; width:100%; min-height:58px; margin-top:20px; border-radius:29px; background:var(--tinta); color:var(--tierra); font-size:19px; font-weight:700 }
+.suave { display:block; margin:8px auto 0 }
+label { display:block; font-weight:600; margin-top:22px }
+input,select,textarea { display:block; width:100%; min-height:56px; margin-top:8px; padding:12px 16px; border:2px solid color-mix(in srgb,var(--tinta) 55%,transparent); border-radius:16px; background:var(--claro); font-weight:400 }
+input::placeholder { color:inherit; opacity:.65 }
+.mes { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px }
+.mes button { padding:0; min-height:44px; border-radius:50%; aspect-ratio:1; width:100%; max-width:52px; justify-self:center; font-size:16px }
+.mes [aria-pressed=true] { background:var(--tinta); color:var(--tierra); font-weight:700 }
+.mes span { text-align:center; font-size:15px; font-weight:600 }
+.mes button:disabled { opacity:.35; cursor:default }
+.mes .es-hoy { box-shadow:inset 0 0 0 2px var(--tinta) }
+
+#aviso { position:fixed; inset:auto 16px calc(env(safe-area-inset-bottom) + 20px); margin:auto; max-width:420px; padding:14px 18px; border-radius:18px; background:var(--tinta); color:var(--tierra); text-align:center }
+#aviso:empty { display:none }
+@media (prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important } }
