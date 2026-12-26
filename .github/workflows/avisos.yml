@@ -1,0 +1,21 @@
+name: Avisos
+on:
+  schedule: # hora UTC; envio/enviar.mjs elige entre verano e invierno
+    - cron: '47 15 * * 1-6'
+    - cron: '47 16 * * 1-6'
+    - cron: '47 16 * * 0'
+    - cron: '47 17 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: node envio/enviar.mjs
+        env:
+          HORARIO: ${{ github.event.schedule }}
+          SUSCRIPCION: ${{ secrets.SUSCRIPCION }}
+          CLAVE: ${{ secrets.CLAVE_AVISOS }}

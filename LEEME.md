@@ -16,3 +16,7 @@ Verla en el ordenador: `python -m http.server 4173 -d app` y abrir http://localh
 La app está en https://marcoslol99.github.io/paso/ y sale de la rama `gh-pages`, que contiene solo la carpeta `app/`. Para publicar cambios ya guardados en `main`:
 
 `git push origin $(git subtree split --prefix app main):refs/heads/gh-pages`
+
+## Avisos
+
+`.github/workflows/avisos.yml` ejecuta `envio/enviar.mjs` cada tarde. Envía un toque vacío; el texto lo escribe la app en el propio teléfono (`app/avisos.js`) y lo enseña `app/sw.js`. Usa dos secretos del repositorio: `CLAVE_AVISOS` (clave privada, pareja de `CLAVE_PUBLICA`) y `SUSCRIPCION` (el código que da la app en Mi evolución, Avisos).

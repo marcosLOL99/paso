@@ -98,3 +98,22 @@ test('la copia va y vuelve, y rechaza lo que no es', () => {
   const malos = ['', 'hola', 'null', '{"app":"paso-semanas","docs":[{}]}', L.hacerCopia([{ ...docs[0], id: '"><img>' }]), L.hacerCopia([{ ...docs[0], metas: [{ desde: '2026-12-07', n: 99 }] }])];
   for (const m of malos) assert.equal(L.leerCopia(m), null);
 });
+
+test('el aviso de la tarde dice lo más urgente de ese día', () => {
+  const o = nuevo({ nombre: 'Estudiar', meta: 2 });
+  assert.deepEqual(L.aviso([o], '2026-12-09'), { titulo: 'Hoy te vendría bien: Estudiar', texto: 'Te faltan 2 veces y quedan 5 días de semana.' });
+  assert.equal(L.aviso([marcar(o, '2026-12-07', '2026-12-08')], '2026-12-09').titulo, 'Semana conseguida');
+  assert.equal(L.aviso([], '2026-12-09').titulo, 'Paso');
+});
+
+test('el domingo avisa del cierre, salvo que ya esté cerrada', () => {
+  const o = marcar(nuevo({ meta: 1 }), '2026-12-08');
+  assert.deepEqual(L.aviso([o], '2026-12-13'), { titulo: 'Toca cerrar la semana', texto: 'Has conseguido 1 de 1. Aún puedes marcar lo de hoy.' });
+  assert.equal(L.aviso([o, L.cerrar('2026-12-07', '')], '2026-12-13').titulo, 'Semana conseguida');
+});
+
+test('deja escritos los próximos avisos, también los de semanas nuevas', () => {
+  const t = L.avisos([marcar(nuevo({ meta: 1 }), '2026-12-08')], '2026-12-09');
+  assert.equal(Object.keys(t).length, 90);
+  assert.equal(t['2026-12-14'].titulo, 'Hoy te vendría bien: Hacer deporte');
+});
