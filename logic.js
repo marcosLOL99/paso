@@ -78,6 +78,19 @@ export function consejo(objs, ahora = new Date()) {
   return { tipo: 'hoy', objetivo: o, falta: falta(o), dias, justo: margen(o) === 0 };
 }
 
+// El consejo en palabras. Texto sin preparar para HTML.
+export function frase(objs, ahora = new Date()) {
+  const c = consejo(objs, ahora);
+  if (c.tipo === 'completa') return { antes: '', titulo: 'Semana conseguida', despues: 'Lo que hagas de más es un regalo.' };
+  if (c.tipo === 'noche') return { antes: 'Esta noche', titulo: c.objetivo.nombre, despues: '' };
+  if (c.tipo === 'nada') return { antes: '', titulo: 'Por hoy, nada más', despues: 'No tienes nada pendiente para hoy.' };
+  const falta = c.falta === 1 ? 'Te falta 1 vez' : `Te faltan ${c.falta} veces`;
+  return {
+    antes: c.justo ? 'Hoy toca' : 'Hoy te vendría bien', titulo: c.objetivo.nombre,
+    despues: c.dias === 1 ? `${falta} y hoy acaba la semana.` : `${falta} y quedan ${c.dias} días de semana.`,
+  };
+}
+
 /* ---------- cierre de semana ---------- */
 
 export function semanaPorCerrar(docs, ahora = new Date()) {
@@ -105,6 +118,23 @@ export function propuesta(o, semana) {
   if (n > 1 && seguidas(2, false)) return 'bajar';
   return null;
 }
+
+/* ---------- avisos ---------- */
+
+// Lo que diría el aviso de la tarde de un día, si no se marca nada más hasta entonces
+export function aviso(docs, dia) {
+  const objs = objetivos(docs), ahora = fecha(dia);
+  ahora.setHours(18);
+  if (!objs.length) return { titulo: 'Paso', texto: 'Elige tus objetivos de la semana.' };
+  if (semanaPorCerrar(docs, ahora) === lunes(dia)) {
+    const s = lunes(dia), bien = objs.filter(o => cumplida(o, s)).length;
+    return { titulo: 'Toca cerrar la semana', texto: `Has conseguido ${bien} de ${objs.length}. Aún puedes marcar lo de hoy.` };
+  }
+  const { antes, titulo, despues } = frase(objs, ahora);
+  return { titulo: antes ? `${antes}: ${titulo}` : titulo, texto: despues };
+}
+// La app deja escritos los próximos avisos; al llegar uno solo hay que buscar el del día
+export const avisos = (docs, dia, cuantos = 90) => Object.fromEntries(Array.from({ length: cuantos }, (_, i) => { const k = sumar(dia, i); return [k, aviso(docs, k)]; }));
 
 /* ---------- evolución ---------- */
 

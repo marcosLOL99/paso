@@ -1,5 +1,6 @@
 import * as L from './logic.js';
 import { abrir } from './store.js';
+import * as A from './avisos.js';
 
 const $app = document.getElementById('app'), $aviso = document.getElementById('aviso');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -20,6 +21,7 @@ function avisar(t) {
   avisar.t = setTimeout(() => { $aviso.textContent = ''; }, 5000);
 }
 async function intentar(f) {
+  A.dejar(docs);
   pendientes++;
   try { await f(); } catch { avisar('No se ha podido guardar. Comprueba la conexión y vuelve a intentarlo.'); }
   pendientes--;
@@ -38,6 +40,7 @@ function recibir(nuevos) {
   if (pendientes) { recibido = nuevos; return; }
   const igual = huella(nuevos) === huella(docs);
   docs = nuevos;
+  A.dejar(docs);
   if (store && !igual && !escribiendo()) pintar();
 }
 
@@ -58,23 +61,13 @@ function hilera(o, hoy, semana) {
 
 /* ---------- pantallas ---------- */
 
-function frase(hoy) {
-  const c = L.consejo(objs());
-  if (c.tipo === 'completa') return ['', 'Semana conseguida', 'Lo que hagas de más es un regalo.'];
-  if (c.tipo === 'noche') return ['Esta noche', esc(c.objetivo.nombre), ''];
-  if (c.tipo === 'nada') return ['', 'Por hoy, nada más', 'No tienes nada pendiente para hoy.'];
-  const falta = `Te ${c.falta === 1 ? 'falta 1 vez' : `faltan ${c.falta} veces`}`;
-  return [c.justo ? 'Hoy toca' : 'Hoy te vendría bien', esc(c.objetivo.nombre),
-    c.dias === 1 ? `${falta} y hoy acaba la semana.` : `${falta} y quedan ${c.dias} días de semana.`];
-}
-
 function verSemana() {
   if (!objs().length) return `<div class="semana"><header><h1 tabindex="-1">Tus objetivos, semana a semana</h1><p>Marca lo que vas haciendo y cierra la semana cada domingo.</p></header>${orilla}
 <div class="agua"><ul class="muestra">${L.INICIALES.map(o => `<li>${o.nombre}<small>${o.meta === 7 ? 'cada día' : plural(o.meta, 'vez', 'veces')}</small></li>`).join('')}</ul>
 <button class="boton" data-a="iniciales">Empezar con estos ${L.INICIALES.length}</button><button class="suave" data-a="nuevo">Escribir los míos</button><button class="suave" data-a="copia">Tengo una copia</button></div></div>`;
-  const hoy = L.hoy(), semana = L.lunes(hoy), [antes, titulo, despues] = frase(hoy);
+  const hoy = L.hoy(), semana = L.lunes(hoy), { antes, titulo, despues } = L.frase(objs());
   const corta = objs().some(o => L.meta(o, semana) !== L.metaElegida(o, semana));
-  return `<div class="semana"><header>${antes && `<p>${antes}</p>`}<h1 tabindex="-1">${titulo}</h1>${despues && `<p>${despues}</p>`}</header>${orilla}
+  return `<div class="semana"><header>${antes && `<p>${antes}</p>`}<h1 tabindex="-1">${esc(titulo)}</h1>${despues && `<p>${despues}</p>`}</header>${orilla}
 <div class="agua"><ul class="rios">${objs().map(o => hilera(o, hoy, semana)).join('')}</ul>
 ${corta ? '<p class="nota">Has empezado con la semana en marcha, así que esta vez las metas son más pequeñas.</p>' : ''}
 <footer>${L.semanaPorCerrar(docs) ? '<button class="boton" data-a="cierre">Cerrar la semana</button>' : ''}<button class="suave" data-a="evolucion">Mi evolución</button></footer></div></div>`;
@@ -105,7 +98,7 @@ function verEvolucion() {
 <span class="barras" aria-hidden="true">${h.map(x => `<i class="${x.vacia ? 'vacia' : x.cumplida ? 'cumplida' : ''}">${x.vacia ? '' : `<b style="height:${Math.min(100, x.hechos / x.meta * 100)}%"></b>`}</i>`).join('')}</span><small>${resumen}</small></button></li>`;
   }).join('')}</ul>
 ${notas.length ? `<section><h2>Lo que te lo puso difícil</h2><ul class="notas">${notas.map(c => `<li><small>Semana del ${dia(c.semana)}</small>${esc(c.nota)}</li>`).join('')}</ul></section>` : ''}
-<button class="boton" data-a="nuevo">Añadir un objetivo</button><button class="suave" data-a="copia">Copia de seguridad</button></div>`;
+<button class="boton" data-a="nuevo">Añadir un objetivo</button><button class="suave" data-a="copia">Copia de seguridad</button>${A.enWeb ? '<button class="suave" data-a="avisos">Avisos</button>' : ''}</div>`;
 }
 
 function verNuevo() {
@@ -144,7 +137,16 @@ ${objs().length ? '<p>Copia este texto y guárdalo en Notas.</p><button class="b
 <form data-f="restaurar"><label for="copia">Recuperar una copia</label><textarea id="copia" name="copia" rows="4" autocomplete="off" placeholder="Pega aquí el texto que guardaste">${esc(v.copia ?? '')}</textarea>
 <p class="nota">Lo de la copia se añade a lo que ya tengas. Si algo está repetido, se queda lo de la copia.</p><button class="boton">Recuperar</button></form></div>`;
 
-const VISTAS = { semana: verSemana, cierre: verCierre, evolucion: verEvolucion, nuevo: verNuevo, objetivo: verObjetivo, copia: verCopia };
+function verAvisos() {
+  const cabeza = `<div class="hoja">${volver('evolucion')}<h1 tabindex="-1">Avisos</h1>`;
+  if (!A.disponibles()) return `${cabeza}<p>Para recibir avisos, abre Paso desde su icono en la pantalla de inicio. Si aún no lo tienes, en Safari toca Compartir y luego Añadir a pantalla de inicio.</p></div>`;
+  if (A.bloqueados()) return `${cabeza}<p>Los avisos de Paso están desactivados. Actívalos en Ajustes del iPhone, en Notificaciones, y vuelve aquí.</p></div>`;
+  if (v.codigo) return `${cabeza}<p>Este iPhone ya puede recibirlos. Falta un paso: copia este código y pégaselo a Claude para que empiece a enviarlos.</p><button class="boton" data-a="copiarcodigo">Copiar código</button>
+<textarea id="codigo" rows="4" readonly aria-label="Código de avisos">${esc(v.codigo)}</textarea></div>`;
+  return `${cabeza}<p>Uno por la tarde con lo que más te conviene hacer hoy. El domingo, uno para cerrar la semana.</p><button class="boton" data-a="activar">Activar avisos</button></div>`;
+}
+
+const VISTAS = { semana: verSemana, cierre: verCierre, evolucion: verEvolucion, nuevo: verNuevo, objetivo: verObjetivo, copia: verCopia, avisos: verAvisos };
 
 function pintar(cambio = false) {
   document.documentElement.dataset.luz = L.luz();
@@ -176,6 +178,15 @@ const acciones = {
   cierre: () => ir({ p: 'cierre' }),
   nuevo: () => ir({ p: 'nuevo' }),
   copia: () => ir({ p: 'copia' }),
+  avisos: async () => { const codigo = await A.codigo(); ir({ p: 'avisos', codigo }); },
+  activar: async () => {
+    try { v.codigo = await A.activar(); } catch { return avisar('No se han podido activar. Comprueba la conexión y vuelve a intentarlo.'); }
+    pintar(true);
+  },
+  copiarcodigo: async () => {
+    try { await navigator.clipboard.writeText(v.codigo); avisar('Copiado. Ahora pégaselo a Claude.'); }
+    catch { document.getElementById('codigo').select(); avisar('Selecciona el código del recuadro y cópialo.'); }
+  },
   recargar: () => { error = false; arrancar(); },
   iniciales: () => { L.INICIALES.forEach((o, i) => guardar(L.crear({ ...o, id: crypto.randomUUID(), orden: i }, L.hoy()))); ir({ p: 'semana' }); },
   marcar: b => {
